@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0
+# Local evaluation topology. Import both image manifests into the engine first.
+name: relay-v12-eval
+x-db: &db
+  image: postgres:16.16-bookworm@sha256:da65aeb3d0418e47f1939a325595e6d33d2679bba09a8b52dbca501ce9f705f6
+  platform: linux/amd64
+  pull_policy: never
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+services:
+  app-db:
+    <<: *db
+    environment:
+      POSTGRES_PASSWORD: "${RELAY_PG_ADMIN:?generate local secrets first}"
+      RELAY_APP_PASSWORD: "${RELAY_APP_PASSWORD:?generate local secrets first}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - app-data:/var/lib/postgresql/data
+      - ./init-app.sh:/docker-entrypoint-initdb.d/10-relay.sh:ro
+    ports: ["127.0.0.1:5432:5432"]
+    networks: [app]
+  history-db:
+    <<: *db
+    environment:
+      POSTGRES_PASSWORD: "${RELAY_HISTORY_PASSWORD:?generate local secrets first}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - history-data:/var/lib/postgresql/data
+    networks: [engine]
+  temporal:
+    image: temporalio/auto-setup:1.29.7@sha256:e6177198ce6031f289bf24d80c42bf6b50f19768a8833d043eb74422430b054e
+    platform: linux/amd64
+    pull_policy: never
+    depends_on:
+      history-db:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: history-db
+      POSTGRES_USER: postgres
+      POSTGRES_PWD: "${RELAY_HISTORY_PASSWORD:?generate local secrets first}"
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CLI_ADDRESS: temporal:7233
+      TEMPORAL_VERSION_CHECK_DISABLED: "1"
+    ports: ["127.0.0.1:7233:7233"]
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "namespace", "describe", "default"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+    networks: [engine]
+volumes:
+  app-data: {}
+  history-data: {}
+networks:
+  engine:
+    internal: true
+  app:
+    internal: true

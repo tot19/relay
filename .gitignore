@@ -1,0 +1,14 @@
+.relay/
+.venv*/
+.env*
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.zip
+.coverage
+.DS_Store
+access.json
+*.token
+compose.env
+db-pass
+wheelhouse/

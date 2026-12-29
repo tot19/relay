@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Use a dedicated nonprivileged, offline Linux amd64 shell runner with mirrored inputs.
+stages: [test]
+relay-core:
+  stage: test
+  resource_group: relay-verification
+  script:
+    - sh ci/check.sh
+relay-wheel-policy:
+  stage: test
+  resource_group: relay-verification
+  script:
+    - sh ci/profile.sh
+relay-kubernetes:
+  stage: test
+  resource_group: relay-verification
+  script:
+    - sh ci/chart.sh
+relay-services:
+  stage: test
+  resource_group: relay-verification
+  script:
+    - sh ci/shared.sh
+
+# Mandatory full matrix. The isolated runner injects an out-of-tree evidence directory
+# and a protected pin, and imports the immutable preflight from its pipeline policy.
+relay-quality:
+  stage: test
+  resource_group: relay-verification
+  script:
+    - sh ci/quality.sh

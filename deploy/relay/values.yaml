@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+# An adopter supplies the immutable, privately mirrored image.
+image:
+  repository: ""
+  digest: ""
+clusterDomain: cluster.local
+postgres:
+  namespace: data
+  service: postgres
+  podLabels:
+    app.kubernetes.io/name: postgresql
+temporal:
+  namespace: temporal
+  service: temporal-frontend
+  workflowNamespace: relay
+  podLabels:
+    app.kubernetes.io/component: frontend
+dns:
+  namespace: kube-system
+  podLabels:
+    k8s-app: kube-dns
+clients:
+  namespace: relay-clients
+  podLabels:
+    relay-access: authenticated
+# These names refer to operator-created Secrets in the release namespace.
+secrets:
+  database: relay-db
+  initTemporal: relay-init-temporal
+  apiTemporal: relay-api-temporal
+  workerTemporal: relay-worker-temporal
+  apiTLS: relay-https
+api:
+  replicas: 2
+  mcp: false
+  traceLog: true
+  # Optional private proxy authority. Ingress is managed outside this chart.
+  authority: ""
+  oidc:
+    enabled: false
+    issuer: ""
+    audience: ""
+    jwksSecret: relay-jwks
+worker:
+  replicas: 2
+init:
+  enabled: true
+resources:
+  requests:
+    cpu: 150m
+    memory: 256Mi
+    ephemeral-storage: 64Mi
+  limits:
+    cpu: "1"
+    memory: 768Mi
+    ephemeral-storage: 256Mi

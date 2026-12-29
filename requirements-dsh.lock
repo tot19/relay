@@ -1,0 +1,10 @@
+# Optional install, CPython 3.12 Linux x86_64. Do not install on an incompatible platform.
+--require-hashes
+--only-binary=:all:
+annotated-types==0.9.0 --hash=sha256:aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0
+deepseek-harness-runtime-bin==0.3.0rc2 --hash=sha256:3f51e90feff92d57b19ddc9a4efbd353c03fef077c4541cc7a6f51ae2c9d44a6
+deepseek-harness-sdk==0.3.0rc2 --hash=sha256:26539a9fdadfe8bd1335c660603f4f87714dac985fb54ae31fe5bff335138310
+pydantic==2.14.4 --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc
+pydantic_core==2.50.5 --hash=sha256:470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d
+typing-inspection==0.4.5 --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
+typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

@@ -1,0 +1,93 @@
+{
+  "runtime": {
+    "provider": "postgres-exact",
+    "extra_packages": [],
+    "outbound_calls": false
+  },
+  "review_only": {
+    "source": "https://github.com/Tencent-Hunyuan/Hy-Memory",
+    "commit": "adee09a832e0791b1d1e1631cf8393af2186721a",
+    "spdx": "Apache-2.0",
+    "enabled": false,
+    "redistributed": false,
+    "files": {
+      "pyproject.toml": "aa1e6d67dbbd8ac2e3baae0e4c8270e9760757c4d18d750c3d5e387ef7f40bc9",
+      "LICENSE": "cb0bf7a8bfb3d8ad32ef3f4223820ca977fa78b78828459ec30af335fb2b60dd",
+      "README.md": "6b43788f64a203e149a80579b95d870ff98025ca231b83097a7ebe02ca7f5c6a",
+      "hy_memory/__init__.py": "614785f43c9712e3f281a7a32d6ecd735e3c32b84899b41cd64f1833f3db75d3",
+      "hy_memory/config.py": "78d0998e00b528f5bdb8730db5f46ba07d6feebed25a895ce2d189003b476603",
+      "hy_memory/data/vector_store_chroma.py": "66631582cb90e86ca8d5748b4a0463b8645f76a1d190e8421338910569ca3b86",
+      "hy_memory/utils/token_count.py": "2f5dbd549a1bb4978074da19727252d2b73ef4655b08802a5fc280fea3e96599"
+    },
+    "observed": {
+      "hy_memory/__init__.py": {
+        "wheel": "614785f43c9712e3f281a7a32d6ecd735e3c32b84899b41cd64f1833f3db75d3",
+        "same": true
+      },
+      "hy_memory/config.py": {
+        "wheel": "411b6ccc7014c44135ce88f78be5691e88f4ac48d94ba7516eaa992cbe310dfb",
+        "same": false
+      },
+      "hy_memory/data/vector_store_chroma.py": {
+        "wheel": "66631582cb90e86ca8d5748b4a0463b8645f76a1d190e8421338910569ca3b86",
+        "same": true
+      },
+      "hy_memory/utils/token_count.py": {
+        "wheel": "2f5dbd549a1bb4978074da19727252d2b73ef4655b08802a5fc280fea3e96599",
+        "same": true
+      }
+    },
+    "wheel": {
+      "name": "hy_memory-2.0.17-py3-none-any.whl",
+      "sha256": "eabe174c46ecc20742d762ec3e77fc11a33899e817a56a461a6e767690f6b7d1",
+      "version": "2.0.17",
+      "url": "https://files.pythonhosted.org/packages/57/b6/ae69a89f8f384d1e973fa0201aba1ce6b697a4666298bcc2c9f4765f8cca/hy_memory-2.0.17-py3-none-any.whl",
+      "requires_python": ">=3.9",
+      "requirements": [
+        "pydantic",
+        "numpy",
+        "openai<3,>=1.40",
+        "python-dotenv",
+        "pyyaml",
+        "chromadb>=1.5.9",
+        "kuzu",
+        "langdetect",
+        "scikit-learn",
+        "tiktoken",
+        "json-repair",
+        "rank-bm25",
+        "jieba",
+        "qdrant-client; extra == \"qdrant\"",
+        "fastembed; extra == \"qdrant\"",
+        "faiss-cpu; extra == \"faiss\"",
+        "neo4j; extra == \"graph\"",
+        "aiomysql; extra == \"mysql\"",
+        "psycopg[binary]<4,>=3.1; extra == \"postgres\"",
+        "torch; extra == \"rerank\"",
+        "transformers; extra == \"rerank\"",
+        "chromadb>=1.5.9; extra == \"all\"",
+        "qdrant-client; extra == \"all\"",
+        "fastembed; extra == \"all\"",
+        "faiss-cpu; extra == \"all\"",
+        "kuzu; extra == \"all\"",
+        "neo4j; extra == \"all\"",
+        "aiomysql; extra == \"all\"",
+        "psycopg[binary]<4,>=3.1; extra == \"all\"",
+        "torch; extra == \"all\"",
+        "transformers; extra == \"all\"",
+        "pytest; extra == \"dev\"",
+        "pytest-asyncio; extra == \"dev\"",
+        "httpx; extra == \"dev\"",
+        "ruff; extra == \"dev\""
+      ]
+    },
+    "blockers": [
+      "Source and wheel config differ despite matching version and LICENSE.",
+      "Transitive builds and their licenses have not been cleared.",
+      "Hermetic LLM, embedding, tokenizer assets, isolation, deletion and network controls unverified."
+    ],
+    "transitive_status": "unresolved",
+    "weights": "excluded",
+    "live_runtime": "untested"
+  }
+}

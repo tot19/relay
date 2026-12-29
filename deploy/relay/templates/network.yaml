@@ -1,0 +1,90 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- $v := .Values }}
+{{- range $selector := list $v.dns $v.clients $v.postgres $v.temporal }}
+{{- if or (empty $selector.namespace) (empty $selector.podLabels) }}
+{{- fail "every network peer needs both a namespace and specific pod labels" }}
+{{- end }}
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    app.kubernetes.io/component: api
+  ports:
+    - {name: https, port: 8765, targetPort: https}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-isolate
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+      app.kubernetes.io/name: relay
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    {{- range $key := list "dns" "postgres" }}
+    {{- $peer := index $v $key }}
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $peer.namespace | quote }}}
+          podSelector:
+            matchLabels:
+              {{- toYaml $peer.podLabels | nindent 14 }}
+      ports:
+        {{- if eq $key "dns" }}
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+        {{- else }}
+        - {protocol: TCP, port: 5432}
+        {{- end }}
+    {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-temporal
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+      app.kubernetes.io/name: relay
+    matchExpressions:
+      - {key: app.kubernetes.io/component, operator: In, values: [api, worker, init]}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $v.temporal.namespace | quote }}}
+          podSelector:
+            matchLabels:
+              {{- toYaml $v.temporal.podLabels | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 7233}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-clients
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+      app.kubernetes.io/name: relay
+      app.kubernetes.io/component: api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $v.clients.namespace | quote }}}
+          podSelector:
+            matchLabels:
+              {{- toYaml $v.clients.podLabels | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 8765}

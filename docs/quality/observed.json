@@ -1,0 +1,712 @@
+{
+  "after": {
+    "benchmark readback 0": true,
+    "benchmark readback 1": true,
+    "benchmark readback 2": true,
+    "close path reserved under overload": true,
+    "concurrent duplicates share one work": true,
+    "database role cannot bypass RLS": true,
+    "duplicate still resolves at limit": true,
+    "event budget with explicit overload": true,
+    "foreign SQL update touches no rows": true,
+    "foreign evaluation hidden": true,
+    "foreign resource reads hidden": true,
+    "foreign skill invisible and unpublishable": true,
+    "foreign updates denied": true,
+    "no default tenant visible": true,
+    "no foreign reads without WHERE": true,
+    "one inspection for 12 deliveries": true,
+    "one target row after all retries": true,
+    "positive tenant controls populated": true,
+    "post-close actor change denied": true,
+    "post-close identical receipt": true,
+    "reconciliation rejects changed action": true,
+    "reconciliation rejects changed digest": true,
+    "reconciliation rejects changed id": true,
+    "reconciliation rejects changed team": true,
+    "reconciliation rejects changed version": true,
+    "revoked diagnostic cancellation": true,
+    "revoked preauthenticated board": true,
+    "revoked preauthenticated eval": true,
+    "same committed receipt after revocation": true,
+    "same incident and event ID isolated": true,
+    "shuffled signal high-water mark": true,
+    "stale elevated role": true,
+    "stale ordering cannot authorize a note": true,
+    "storm receipts stay bounded": true,
+    "tenant setting expires on the same connection": true,
+    "version supplied for missing work rejected": true
+  },
+  "before": {
+    "failed": [
+      "database role cannot bypass RLS",
+      "event budget with explicit overload",
+      "foreign SQL update touches no rows",
+      "no default tenant visible",
+      "no foreign reads without WHERE",
+      "reconciliation rejects changed action",
+      "reconciliation rejects changed digest",
+      "reconciliation rejects changed id",
+      "reconciliation rejects changed team",
+      "reconciliation rejects changed version",
+      "revoked diagnostic cancellation",
+      "revoked preauthenticated board",
+      "revoked preauthenticated eval",
+      "stale elevated role",
+      "storm receipts stay bounded",
+      "tenant setting expires on the same connection",
+      "version supplied for missing work rejected"
+    ],
+    "observations": {
+      "benchmark readback 0": true,
+      "benchmark readback 1": true,
+      "benchmark readback 2": true,
+      "close path reserved under overload": true,
+      "concurrent duplicates share one work": true,
+      "database role cannot bypass RLS": false,
+      "duplicate still resolves at limit": true,
+      "event budget with explicit overload": false,
+      "foreign SQL update touches no rows": false,
+      "foreign evaluation hidden": true,
+      "foreign resource reads hidden": true,
+      "foreign skill invisible and unpublishable": true,
+      "foreign updates denied": true,
+      "no default tenant visible": false,
+      "no foreign reads without WHERE": false,
+      "one inspection for 12 deliveries": true,
+      "one target row after all retries": true,
+      "positive tenant controls populated": true,
+      "post-close actor change denied": true,
+      "post-close identical receipt": true,
+      "reconciliation rejects changed action": false,
+      "reconciliation rejects changed digest": false,
+      "reconciliation rejects changed id": false,
+      "reconciliation rejects changed team": false,
+      "reconciliation rejects changed version": false,
+      "revoked diagnostic cancellation": false,
+      "revoked preauthenticated board": false,
+      "revoked preauthenticated eval": false,
+      "same committed receipt after revocation": true,
+      "same incident and event ID isolated": true,
+      "shuffled signal high-water mark": true,
+      "stale elevated role": false,
+      "stale ordering cannot authorize a note": true,
+      "storm receipts stay bounded": false,
+      "tenant setting expires on the same connection": false,
+      "version supplied for missing work rejected": false
+    },
+    "repeated_identically": true,
+    "unit": 38,
+    "zip_sha256": "efc63ae53ebc85e74f7d6af6c49c658bd9fab623ad06fec15fce9be893a8f3ab"
+  },
+  "controls": {
+    "architecture": {
+      "modules": 38,
+      "retired": [],
+      "rules": {
+        "adapter": 48,
+        "authority": 27,
+        "capability": 119,
+        "dynamic": 3,
+        "indirect": 4,
+        "network": 21,
+        "process": 2,
+        "sql": 117,
+        "statement": 97,
+        "temporal": 12
+      },
+      "sites": 450
+    },
+    "model": {
+      "double": {
+        "distinct": 405,
+        "generated": 719,
+        "property": "Safety",
+        "result": "counterexample",
+        "trace": [
+          "Initial",
+          "Submit",
+          "Take",
+          "Commit",
+          "Lose",
+          "Reconcile"
+        ],
+        "transitions": 718
+      },
+      "none": {
+        "distinct": 2176,
+        "generated": 4449,
+        "property": "Safety",
+        "result": "safe within bounds",
+        "trace": [],
+        "transitions": 4448
+      },
+      "receipt": {
+        "distinct": 406,
+        "generated": 722,
+        "property": "Safety",
+        "result": "counterexample",
+        "trace": [
+          "Initial",
+          "Submit",
+          "Take",
+          "Commit",
+          "Lose",
+          "Reconcile"
+        ],
+        "transitions": 721
+      },
+      "revoke": {
+        "distinct": 164,
+        "generated": 271,
+        "property": "Safety",
+        "result": "counterexample",
+        "trace": [
+          "Initial",
+          "Submit",
+          "Take",
+          "Revoke",
+          "Commit"
+        ],
+        "transitions": 270
+      },
+      "scope": {
+        "distinct": 132,
+        "generated": 217,
+        "property": "Safety",
+        "result": "counterexample",
+        "trace": [
+          "Initial",
+          "Submit",
+          "Take",
+          "Commit"
+        ],
+        "transitions": 216
+      },
+      "version": {
+        "distinct": 221,
+        "generated": 390,
+        "property": "Safety",
+        "result": "counterexample",
+        "trace": [
+          "Initial",
+          "Submit",
+          "NewEvidence",
+          "Take",
+          "Commit"
+        ],
+        "transitions": 389
+      },
+      "witness": {
+        "distinct": 765,
+        "generated": 1427,
+        "property": "NoRecovery",
+        "result": "reachable",
+        "trace": [
+          "Initial",
+          "Submit",
+          "Take",
+          "Commit",
+          "Revoke",
+          "Lose",
+          "Reconcile"
+        ],
+        "transitions": 1426
+      }
+    },
+    "mutations": {
+      "membership": {
+        "detector": "Failed checks:",
+        "exit": 1,
+        "file": "shared/authority.py",
+        "observed": "FAIL revoked preauthenticated board"
+      },
+      "namespace": {
+        "detector": "Falsifying example:",
+        "exit": 1,
+        "file": "shared/commands.py",
+        "observed": "tenant namespace collision"
+      },
+      "severity": {
+        "detector": "Falsifying example:",
+        "exit": 1,
+        "file": "relay/policy.py",
+        "observed": "severity bypass"
+      },
+      "version": {
+        "detector": "Falsifying example:",
+        "exit": 1,
+        "file": "shared/investigation.py",
+        "observed": "authorization or CAS disagreement"
+      }
+    },
+    "properties": {
+      "counts": {
+        "binding": 200,
+        "commands": 3840,
+        "diagnostic": 200,
+        "machines": 124,
+        "parse": 200,
+        "policy": 200
+      },
+      "seed": 411823
+    },
+    "quality": {
+      "benchmark": {
+        "concurrency": 4,
+        "rounds": [
+          {
+            "cases": [
+              "pool",
+              "cart",
+              "old",
+              "old",
+              "pool",
+              "cart",
+              "old",
+              "cart",
+              "pool",
+              "old",
+              "cart",
+              "old"
+            ],
+            "elapsed_s": 3.22794,
+            "latency_ms": [
+              1003.651,
+              1110.834,
+              1507.763,
+              1403.837,
+              1182.453,
+              1120.588,
+              1115.747,
+              1062.252,
+              951.463,
+              954.603,
+              700.708,
+              650.661
+            ],
+            "outcomes_per_s": 3.718,
+            "p50_ms": 1086.5430000000001,
+            "p95_ms": 1507.763
+          },
+          {
+            "cases": [
+              "cart",
+              "old",
+              "old",
+              "pool",
+              "cart",
+              "pool",
+              "pool",
+              "pool",
+              "pool",
+              "old",
+              "pool",
+              "cart"
+            ],
+            "elapsed_s": 3.3757,
+            "latency_ms": [
+              862.63,
+              1010.801,
+              878.065,
+              1038.27,
+              1410.638,
+              1107.72,
+              958.601,
+              1225.385,
+              1317.117,
+              1280.685,
+              1105.276,
+              1072.118
+            ],
+            "outcomes_per_s": 3.555,
+            "p50_ms": 1088.6970000000001,
+            "p95_ms": 1410.638
+          },
+          {
+            "cases": [
+              "old",
+              "pool",
+              "old",
+              "pool",
+              "pool",
+              "old",
+              "cart",
+              "cart",
+              "old",
+              "cart",
+              "cart",
+              "old"
+            ],
+            "elapsed_s": 1.94283,
+            "latency_ms": [
+              643.194,
+              723.018,
+              749.692,
+              725.969,
+              638.23,
+              603.252,
+              642.095,
+              533.434,
+              598.085,
+              580.885,
+              612.675,
+              463.527
+            ],
+            "outcomes_per_s": 6.177,
+            "p50_ms": 625.4525,
+            "p95_ms": 749.692
+          }
+        ],
+        "seed": 411823
+      },
+      "checks": {
+        "authorized read locks membership through transaction": true,
+        "benchmark readback 0": true,
+        "benchmark readback 1": true,
+        "benchmark readback 2": true,
+        "close path reserved under overload": true,
+        "concurrent duplicates share one work": true,
+        "database role cannot bypass RLS": true,
+        "duplicate still resolves at limit": true,
+        "event budget with explicit overload": true,
+        "foreign SQL update touches no rows": true,
+        "foreign evaluation hidden": true,
+        "foreign resource reads hidden": true,
+        "foreign skill invisible and unpublishable": true,
+        "foreign updates denied": true,
+        "lost response after Temporal success returns durable receipt": true,
+        "next read sees revocation": true,
+        "no default tenant visible": true,
+        "no foreign reads without WHERE": true,
+        "one inspection for 12 deliveries": true,
+        "one target row after all retries": true,
+        "positive tenant controls populated": true,
+        "post-close actor change denied": true,
+        "post-close identical receipt": true,
+        "reconciliation rejects changed action": true,
+        "reconciliation rejects changed digest": true,
+        "reconciliation rejects changed id": true,
+        "reconciliation rejects changed team": true,
+        "reconciliation rejects changed version": true,
+        "revocation resumes at transaction exit": true,
+        "revoked diagnostic cancellation": true,
+        "revoked preauthenticated board": true,
+        "revoked preauthenticated eval": true,
+        "same committed receipt after revocation": true,
+        "same event redelivery recovers unconfirmed command": true,
+        "same incident and event ID isolated": true,
+        "shuffled signal high-water mark": true,
+        "stale elevated role": true,
+        "stale ordering cannot authorize a note": true,
+        "storm receipts stay bounded": true,
+        "tenant setting expires on the same connection": true,
+        "unconfirmed delivery returns pending": true,
+        "valid new digest cannot impersonate old receipt": true,
+        "version supplied for missing work rejected": true
+      },
+      "storm": {
+        "duplicate_clients": 6,
+        "duplicate_posts": 12,
+        "load": {
+          "200": 51,
+          "429": 11
+        },
+        "sequences": [
+          12,
+          5,
+          4,
+          12,
+          4,
+          6,
+          15,
+          7,
+          8,
+          7,
+          15,
+          20,
+          19,
+          8,
+          5,
+          9,
+          1,
+          19,
+          1,
+          20,
+          3,
+          6,
+          3,
+          9
+        ],
+        "version": 68
+      }
+    }
+  },
+  "corrected_rebuild": {
+    "comparison": "equal",
+    "environment_count": 2,
+    "manifest": "sha256:64dc0bc72ba36fa7c625a7f261c22a6f3ee371d15fb05c91947dbac55ba3a18a"
+  },
+  "coverage": {
+    "relay/contracts.py": [
+      85,
+      86,
+      16,
+      16
+    ],
+    "relay/policy.py": [
+      41,
+      42,
+      19,
+      20
+    ],
+    "shared/activities.py": [
+      98,
+      109,
+      26,
+      34
+    ],
+    "shared/api.py": [
+      123,
+      128,
+      27,
+      28
+    ],
+    "shared/authority.py": [
+      25,
+      25,
+      2,
+      2
+    ],
+    "shared/commands.py": [
+      94,
+      95,
+      28,
+      28
+    ],
+    "shared/config.py": [
+      84,
+      86,
+      12,
+      14
+    ],
+    "shared/contract.py": [
+      50,
+      52,
+      23,
+      24
+    ],
+    "shared/investigation.py": [
+      99,
+      115,
+      46,
+      58
+    ],
+    "shared/openshell.py": [
+      55,
+      97,
+      4,
+      10
+    ],
+    "shared/probe_activity.py": [
+      94,
+      96,
+      22,
+      24
+    ],
+    "shared/probe_flow.py": [
+      24,
+      25,
+      1,
+      2
+    ],
+    "shared/probe_store.py": [
+      78,
+      78,
+      5,
+      6
+    ],
+    "shared/public_mcp.py": [
+      59,
+      61,
+      0,
+      0
+    ],
+    "shared/runtime.py": [
+      38,
+      43,
+      8,
+      10
+    ],
+    "shared/scope.py": [
+      19,
+      19,
+      4,
+      4
+    ],
+    "shared/views.py": [
+      77,
+      79,
+      16,
+      18
+    ],
+    "total": [
+      1806,
+      2057,
+      385,
+      470
+    ]
+  },
+  "first_attempt": {
+    "architecture": {
+      "budget": 30,
+      "seconds": 0.627,
+      "status": "passed"
+    },
+    "audit": {
+      "budget": 45,
+      "seconds": 1.55,
+      "status": "passed"
+    },
+    "branches": {
+      "budget": 30,
+      "seconds": 0.772,
+      "status": "passed"
+    },
+    "browser": {
+      "budget": 90,
+      "seconds": 9.953,
+      "status": "passed"
+    },
+    "collaboration": {
+      "budget": 200,
+      "seconds": 41.677,
+      "status": "passed"
+    },
+    "lint": {
+      "budget": 30,
+      "seconds": 0.575,
+      "status": "passed"
+    },
+    "local": {
+      "budget": 100,
+      "seconds": 13.65,
+      "status": "passed"
+    },
+    "mcp": {
+      "budget": 110,
+      "seconds": 20.979,
+      "status": "passed"
+    },
+    "merge": {
+      "budget": 30,
+      "seconds": 0.268,
+      "status": "passed"
+    },
+    "model": {
+      "budget": 120,
+      "seconds": 14.371,
+      "status": "passed"
+    },
+    "mutations": {
+      "budget": 260,
+      "seconds": 57.662,
+      "status": "passed"
+    },
+    "pip": {
+      "budget": 30,
+      "seconds": 0.574,
+      "status": "passed"
+    },
+    "properties": {
+      "budget": 100,
+      "seconds": 15.434,
+      "status": "passed"
+    },
+    "quality": {
+      "budget": 190,
+      "seconds": 40.042,
+      "status": "passed"
+    },
+    "ratchet": {
+      "budget": 20,
+      "seconds": 0.068,
+      "status": "failed"
+    },
+    "recovery": {
+      "budget": 180,
+      "seconds": 65.835,
+      "status": "passed"
+    },
+    "sandbox": {
+      "budget": 160,
+      "seconds": 30.064,
+      "status": "passed"
+    },
+    "tools": {
+      "budget": 60,
+      "seconds": 1.041,
+      "status": "passed"
+    },
+    "unit": {
+      "budget": 100,
+      "seconds": 17.934,
+      "status": "passed"
+    },
+    "web": {
+      "budget": 15,
+      "seconds": 0.17,
+      "status": "passed"
+    },
+    "wheels": {
+      "budget": 30,
+      "seconds": 0.756,
+      "status": "passed"
+    }
+  },
+  "first_image_check": {
+    "chart": [
+      "Summary: 10 resources found in 1 file - Valid: 10, Invalid: 0, Errors: 0, Skipped: 0",
+      "Summary: 8 resources found in 1 file - Valid: 8, Invalid: 0, Errors: 0, Skipped: 0"
+    ],
+    "core": [
+      "Ran 50 tests in 5.100s",
+      "OK (skipped=5)"
+    ],
+    "inventory": [
+      "Matched 125 Syft image entries against separate base and app inventories"
+    ],
+    "oci": [
+      "Verified local OCI manifest sha256:27f43c1053be42946cf9e9c9660986bdb7c3c0c68a2da6a4b687d1f333017b71"
+    ]
+  },
+  "image_control": "Prior to the RECORD fix. See separate exact ZIP acceptance report for final image and repeat digest.",
+  "initial_policy": "429d24bec9a9aecdbd02f123dca5f0ac1aafb59c37c81611b009c8432ae13d83",
+  "initial_stop": "ValueError: Coverage regression shared/probe_activity.py observed 0/96 lines 0/24 branches",
+  "policy": "26e168ec51c401c6ef96df467eca33eecfef45b9430af3bc4caa18ab8a225699",
+  "pre_fix_image_drift": "Core OCI digest differs between environments: sha256:58848a4a95b036d24b0b88a7caabbfe3db3bad8fd169a5e545fad8438a90c025 sha256:5b5bb3acef125368aaa70818ae71ea7b17ed99fc6e4ae5f4b76463894a9d9db1",
+  "probe_correction": "Instrument parent and child processes, merge with original data. No floor changes.",
+  "runtime_sha256": "c4477bb90bb3869509009cc10256dbbfe99d95589dc46d682a6b2ed93c587cbe",
+  "scope": "Source measurements. Final archive acceptance is a separate receipt.",
+  "shrunken_example": [
+    "state = InvestigationMachine()",
+    "state.projection()",
+    "state.stale_edit()",
+    "state.teardown()"
+  ],
+  "tools": {
+    "helm": "v3.19.0+g3d8990f",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "kubeconform": "v0.7.0",
+    "node": "v24.24.0",
+    "openshell": "openshell 0.1.14",
+    "postgres": "postgres (PostgreSQL) 16.16",
+    "python": "3.12.16",
+    "syft": "Version:       1.38.0",
+    "temporal": "temporal version 1.11.0 (Server 1.33.0, UI 2.61.0)",
+    "tlc_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+    "umoci": "umoci version 0.6.0"
+  },
+  "unit": 50,
+  "version": "0.4.0"
+}

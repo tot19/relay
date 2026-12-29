@@ -1,0 +1,89 @@
+{
+  "required_runtime_additions": [],
+  "redistributed": [
+    "MERIT derived episode positions and MIT notice"
+  ],
+  "model": {
+    "mode": "optional evaluation only",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/",
+    "filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "spdx": "Apache-2.0",
+    "license_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "license_path": "LICENSE",
+    "quantization": "Q4_K_M",
+    "bytes": 491400032
+  },
+  "reader": {
+    "source": "https://github.com/ggml-org/llama.cpp/tree/v1.2.0",
+    "spdx": "MIT",
+    "license_sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+    "source_archive": "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/v1.2.0",
+    "sha256": "37b7738ab4410424bc0534720c39b9cfd0157f2ee99f971b2428f512c386f895",
+    "host_binary_sha256": "4d89b4c9a66f0ecd9c68607bf7a9935b0334299a3d2111d635667b1527f14db7",
+    "boundary": "Optional experiment only. GCC 14.2, CPU only. Verify all linked components, vendored and OS notices separately.",
+    "observed_mit": {
+      "licenses/LICENSE-jsonhpp": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86",
+      "vendor/cpp-httplib/httplib.h": "42fef14bbde8263e9886fc0aebc18facf2595a933ebf5d8e75b01171be2f4309"
+    }
+  },
+  "build": {
+    "optional": true,
+    "source": "https://pypi.org/pypi/cmake/3.31.6/json",
+    "wheel": "cmake-3.31.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "sha256": "1c8b05df0602365da91ee6a3336fe57525b137706c4ab5675498f662ae1dbcec",
+    "license_texts": {
+      "cmake-3.31.6.dist-info/licenses/LICENSE_Apache_20": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+      "cmake-3.31.6.dist-info/licenses/LICENSE_BSD_3": "a39f63ec8a8e9d63ee8fd85eac9eda615995216eff43c500f68c08d4c922bf3f"
+    },
+    "scope": "Python packaging Apache-2.0, CMake BSD-3-Clause. Separate bundled dependency notices. No bundle redistribution."
+  },
+  "schedules": {
+    "source": "https://github.com/smshweta/merit-bench/tree/6ba67055d62400115fcfeff31691d2152408b49b",
+    "spdx": "MIT",
+    "license_sha256": "4a7ca4582288f2e32792b0d61598878f85dd6fb1778ff9beb0536cc50830b608",
+    "notice": "licenses/merit.txt",
+    "generators": {
+      "merit/arcs.py": "4b73a42f20b60c3af2d6c168102134cb27fa701c4369345259ed4d7da0c67501",
+      "merit/world.py": "d5ad8b566b62c87cdb90ef37c09c1f43cd5fb31b6929a9e7eccb80e19d975ed3"
+    },
+    "derived": "957381f399fca7a1ed8a1ca0d93f2c34ee7cf23457a247f6fba764cf5e40b32c",
+    "mode": "anonymous positions only"
+  },
+  "excluded": [
+    {
+      "source": "https://github.com/amazon-science/continual_orchestration_bench/tree/2e1c5a3978ba16a132239eca2fcd5db6f851d36a",
+      "spdx": "CC-BY-NC-4.0",
+      "license_sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "data_spdx": "CC-BY-NC-ND-4.0",
+      "data_license_sha256": "38762e3777f4ec00a6f769062a7c3f704fb78ce08303ecff88558da4c49cf9ea",
+      "reason": "commercial and derivative restrictions"
+    },
+    {
+      "source": "https://github.com/xiaowu0162/LongMemEval-V2/tree/2cc8c540bdb87fe6761629b585e727e1c4704520",
+      "spdx": "Apache-2.0",
+      "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "reason": "repository only, no assumption about trace or data rights"
+    },
+    {
+      "source": "https://github.com/hindsightai/hindsight/releases/tag/v1.4.1",
+      "spdx": "MIT",
+      "license_sha256": "01fde0bedf83bdc185065d7af524a61690efe576a67f922eaff3a1280c17b63a",
+      "package": "https://pypi.org/pypi/hindsight-api-slim/1.4.1/json",
+      "wheel_sha256": "adcb80f7d28a234daa027c2b308b9200ad6b665b67d83d2b8600a95692160ebb",
+      "requirements_including_extras": 96,
+      "reason": "pgvector absent from the approved lab PostgreSQL distribution. Separate local embedding and reranking artifacts, whole lock, ACLs, offline and deletion tests pending. Metadata only."
+    },
+    {
+      "source": "https://github.com/Tencent-Hunyuan/Hy-Memory",
+      "spdx": "Apache-2.0",
+      "profile": "licenses/memory.json",
+      "reason": "native stack and local models unqualified, source and wheel differences"
+    },
+    {
+      "source": "https://arxiv.org/abs/2610.22196",
+      "spdx": "NOASSERTION",
+      "reason": "separate writer model, weights and serving license not verified"
+    }
+  ]
+}

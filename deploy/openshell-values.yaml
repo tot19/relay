@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# Overlay for the 0.1.14 chart. Must be combined with an approved mirrored image set.
+server:
+  telemetryEnabled: false
+  defaultRuntimeClassName: kata-containers
+  sandboxUid: 10001
+  sandboxGid: 10001
+  sandboxNamespace: relay-probe-atlas
+  ocsfLog:
+    enabled: true
+    path: /tmp/gateway-ocsf.jsonl
+  otlp:
+    endpoint: ""
+workspaceResources:
+  enabled: false
+networkPolicy:
+  enabled: true
+agentSandbox:
+  preflight:
+    enabled: true

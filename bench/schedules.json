@@ -1,0 +1,242 @@
+[
+  {
+    "arc": 0,
+    "positions": [
+      0,
+      3,
+      4
+    ],
+    "seed": 1231,
+    "style": "hard"
+  },
+  {
+    "arc": 0,
+    "positions": [
+      0,
+      3,
+      4
+    ],
+    "seed": 1231,
+    "style": "implicit"
+  },
+  {
+    "arc": 1,
+    "positions": [
+      0,
+      1,
+      2
+    ],
+    "seed": 1231,
+    "style": "hard"
+  },
+  {
+    "arc": 1,
+    "positions": [
+      0,
+      1,
+      2
+    ],
+    "seed": 1231,
+    "style": "implicit"
+  },
+  {
+    "arc": 2,
+    "positions": [
+      2,
+      3,
+      5
+    ],
+    "seed": 1231,
+    "style": "hard"
+  },
+  {
+    "arc": 2,
+    "positions": [
+      2,
+      3,
+      5
+    ],
+    "seed": 1231,
+    "style": "implicit"
+  },
+  {
+    "arc": 3,
+    "positions": [
+      1,
+      2,
+      3
+    ],
+    "seed": 1231,
+    "style": "hard"
+  },
+  {
+    "arc": 3,
+    "positions": [
+      1,
+      2,
+      3
+    ],
+    "seed": 1231,
+    "style": "implicit"
+  },
+  {
+    "arc": 0,
+    "positions": [
+      1,
+      2,
+      3
+    ],
+    "seed": 1237,
+    "style": "hard"
+  },
+  {
+    "arc": 0,
+    "positions": [
+      1,
+      2,
+      3
+    ],
+    "seed": 1237,
+    "style": "implicit"
+  },
+  {
+    "arc": 1,
+    "positions": [
+      0,
+      1,
+      3
+    ],
+    "seed": 1237,
+    "style": "hard"
+  },
+  {
+    "arc": 1,
+    "positions": [
+      0,
+      1,
+      3
+    ],
+    "seed": 1237,
+    "style": "implicit"
+  },
+  {
+    "arc": 2,
+    "positions": [
+      0,
+      1,
+      2
+    ],
+    "seed": 1237,
+    "style": "hard"
+  },
+  {
+    "arc": 2,
+    "positions": [
+      0,
+      1,
+      2
+    ],
+    "seed": 1237,
+    "style": "implicit"
+  },
+  {
+    "arc": 3,
+    "positions": [
+      2,
+      3,
+      4
+    ],
+    "seed": 1237,
+    "style": "hard"
+  },
+  {
+    "arc": 3,
+    "positions": [
+      2,
+      3,
+      4
+    ],
+    "seed": 1237,
+    "style": "implicit"
+  },
+  {
+    "arc": 0,
+    "positions": [
+      0,
+      1,
+      3
+    ],
+    "seed": 1249,
+    "style": "hard"
+  },
+  {
+    "arc": 0,
+    "positions": [
+      0,
+      1,
+      3
+    ],
+    "seed": 1249,
+    "style": "implicit"
+  },
+  {
+    "arc": 1,
+    "positions": [
+      0,
+      3,
+      4
+    ],
+    "seed": 1249,
+    "style": "hard"
+  },
+  {
+    "arc": 1,
+    "positions": [
+      0,
+      3,
+      4
+    ],
+    "seed": 1249,
+    "style": "implicit"
+  },
+  {
+    "arc": 2,
+    "positions": [
+      1,
+      3,
+      5
+    ],
+    "seed": 1249,
+    "style": "hard"
+  },
+  {
+    "arc": 2,
+    "positions": [
+      1,
+      3,
+      5
+    ],
+    "seed": 1249,
+    "style": "implicit"
+  },
+  {
+    "arc": 3,
+    "positions": [
+      0,
+      1,
+      5
+    ],
+    "seed": 1249,
+    "style": "hard"
+  },
+  {
+    "arc": 3,
+    "positions": [
+      0,
+      1,
+      5
+    ],
+    "seed": 1249,
+    "style": "implicit"
+  }
+]

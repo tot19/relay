@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# BuildKit with bind mounts. Mirror this exact linux/amd64 manifest before disconnected builds.
+ARG PYTHON_BASE=docker.io/library/python:3.12.16-slim-bookworm@sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7
+FROM ${PYTHON_BASE}
+ARG PYTHON_BASE
+ARG PROFILE=core
+LABEL org.opencontainers.image.title="Relay Ops Lab" org.opencontainers.image.version="1.2.0-eval"
+WORKDIR /opt/relay
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PATH="/opt/venv/bin:${PATH}" HOME=/tmp RELAY_DEPLOYMENT=kubernetes
+COPY requirements-shared.lock requirements-mcp.lock requirements-oidc.lock ./
+COPY licenses/application.json licenses/runtime-python.tsv licenses/
+COPY tools/check_profile.py tools/
+RUN --network=none --mount=type=bind,source=wheelhouse,target=/wheels,readonly \
+    set -eu; test "${PYTHON_BASE##*@}" = sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7; \
+    /usr/local/bin/python -m venv /opt/venv; \
+    python -m pip install --no-index --no-cache-dir --find-links=/wheels -r requirements-shared.lock; \
+    python tools/check_profile.py --wheelhouse /wheels --installed; \
+    case "$PROFILE" in \
+      core) ;; \
+      mcp|oidc) python -m pip install --no-index --no-cache-dir --find-links=/wheels -r "requirements-$PROFILE.lock" ;; \
+      *) exit 1 ;; \
+    esac; python -m pip check
+COPY LICENSE NOTICE THIRD_PARTY.md multi.py ./
+COPY shared/ shared/
+COPY relay/ relay/
+COPY fixtures/cases.json fixtures/
+COPY web/ web/
+RUN --network=none python -c "from shared.api import application; from shared.investigation import Investigation"
+USER 10001:10001
+EXPOSE 8765
+CMD ["python","multi.py","serve"]

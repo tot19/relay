@@ -1,0 +1,159 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- $v := .Values }}
+{{- $name := .Release.Name }}
+{{- $host := printf "%s-api.%s.svc.%s" $name .Release.Namespace $v.clusterDomain }}
+{{- if not (regexMatch "^[a-z0-9.-]+(:[0-9]{1,5})?/[a-z0-9._/-]+$" $v.image.repository) }}
+{{- fail "set image.repository to your mirrored repository without a tag" }}
+{{- end }}
+{{- if not (regexMatch "^sha256:[0-9a-f]{64}$" $v.image.digest) }}
+{{- fail "set image.digest to an immutable SHA256" }}
+{{- end }}
+{{- range $key := list "api" "worker" "init" }}
+{{- $init := eq $key "init" }}
+{{- $api := eq $key "api" }}
+{{- $oidc := and $api $v.api.oidc.enabled }}
+{{- $label := printf "%s-%s" $name $key }}
+{{- if or (not $init) $v.init.enabled }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $label }}
+automountServiceAccountToken: false
+---
+apiVersion: {{ ternary "batch/v1" "apps/v1" $init }}
+kind: {{ ternary "Job" "Deployment" $init }}
+metadata:
+  name: {{ $label }}{{ if $init }}-{{ $.Release.Revision }}{{ end }}
+spec:
+  {{- if $init }}
+  backoffLimit: 4
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 86400
+  {{- else }}
+  replicas: {{ (index $v $key).replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $name | quote }}
+      app.kubernetes.io/component: {{ $key }}
+  {{- end }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: relay
+        app.kubernetes.io/instance: {{ $name | quote }}
+        app.kubernetes.io/component: {{ $key }}
+    spec:
+      serviceAccountName: {{ $label }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: {{ ternary "Never" "Always" $init }}
+      terminationGracePeriodSeconds: 100
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: {{ $key }}
+          image: {{ printf "%s@%s" $v.image.repository $v.image.digest | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["python", "multi.py", {{ ternary "serve" $key $api | quote }}]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            privileged: false
+            capabilities: {drop: ["ALL"]}
+          env:
+            - {name: RELAY_DEPLOYMENT, value: kubernetes}
+            - {name: RELAY_PROFILE, value: self-hosted}
+            - {name: RELAY_PROVIDER, value: rules}
+            - {name: RELAY_TOOLS, value: direct}
+            - {name: RELAY_EXECUTION, value: disabled}
+            - {name: RELAY_PG_HOST, value: {{ printf "%s.%s.svc.%s" $v.postgres.service $v.postgres.namespace $v.clusterDomain | quote }}}
+            - {name: RELAY_TEMPORAL_HOST, value: {{ printf "%s.%s.svc.%s" $v.temporal.service $v.temporal.namespace $v.clusterDomain | quote }}}
+            - {name: RELAY_NAMESPACE, value: {{ $v.temporal.workflowNamespace | quote }}}
+            {{- if eq $key "worker" }}
+            - {name: RELAY_WORKER_BUILD, value: "relay-1.2.0-eval"}
+            {{- end }}
+            {{- if $api }}
+            - {name: RELAY_API_HOST, value: {{ $host | quote }}}
+            - {name: RELAY_MCP, value: {{ ternary "enabled" "off" $v.api.mcp | quote }}}
+            - {name: RELAY_TRACE_LOG, value: {{ ternary "1" "0" $v.api.traceLog | quote }}}
+            {{- if $v.api.authority }}
+            - {name: RELAY_HTTPS_AUTHORITY, value: {{ $v.api.authority | quote }}}
+            {{- end }}
+            {{- if $oidc }}
+            - {name: RELAY_AUTH, value: oidc}
+            - {name: RELAY_JWKS, value: /run/relay/jwks.json}
+            - {name: RELAY_ISSUER, value: {{ required "pin the token issuer" $v.api.oidc.issuer | quote }}}
+            - {name: RELAY_AUDIENCE, value: {{ required "pin the audience" $v.api.oidc.audience | quote }}}
+            {{- end }}
+          ports:
+            - {name: https, containerPort: 8765}
+          {{- range $type, $path := dict "livenessProbe" "/health" "readinessProbe" "/admission-ready" "startupProbe" "/health" }}
+          {{ $type }}:
+            httpGet:
+              scheme: HTTPS
+              path: {{ $path }}
+              port: https
+              httpHeaders:
+                - {name: Host, value: {{ printf "%s:8765" $host | quote }}}
+            periodSeconds: 10
+            timeoutSeconds: 6
+            failureThreshold: {{ ternary 15 3 (eq $type "startupProbe") }}
+          {{- end }}
+            {{- else if not $init }}
+          readinessProbe:
+            exec: {command: ["python", "-m", "shared.ready"]}
+            periodSeconds: 30
+            timeoutSeconds: 15
+          livenessProbe:
+            exec:
+              command: ["python", "-ISc", "import os,time,sys; sys.exit(time.time()-os.stat('/tmp/relay-tick').st_mtime > 45)"]
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+            {{- end }}
+          resources:
+            {{- toYaml $v.resources | nindent 12 }}
+          volumeMounts:
+            - {name: keys, mountPath: /run/relay, readOnly: true}
+            - {name: scratch, mountPath: /tmp}
+      volumes:
+        - name: scratch
+          emptyDir: {medium: Memory, sizeLimit: 32Mi}
+        - name: keys
+          projected:
+            defaultMode: 288
+            sources:
+              - secret:
+                  name: {{ $v.secrets.database | quote }}
+                  items:
+                    - {key: db-pass, path: db-pass}
+                    - {key: postgres-ca.crt, path: postgres-ca.crt}
+              - secret:
+                  name: {{ ternary $v.secrets.initTemporal (ternary $v.secrets.apiTemporal $v.secrets.workerTemporal $api) $init | quote }}
+                  items:
+                    - {key: ca.crt, path: temporal-ca.crt}
+                    - {key: tls.crt, path: temporal-client.crt}
+                    - {key: tls.key, path: temporal-client.key}
+              {{- if $api }}
+              - secret:
+                  name: {{ $v.secrets.apiTLS | quote }}
+                  items:
+                    - {key: tls.crt, path: api.crt}
+                    - {key: tls.key, path: api.key}
+              {{- end }}
+              {{- if $oidc }}
+              - secret:
+                  name: {{ $v.api.oidc.jwksSecret | quote }}
+                  items:
+                    - {key: jwks.json, path: jwks.json}
+              {{- end }}
+{{- end }}
+{{- end }}

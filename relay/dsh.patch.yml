@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+- id: persistent-bash
+  disabled: true
+- id: persistent-pwsh
+  disabled: true
+- id: terminal-bash
+  disabled: true
+- id: terminal-pwsh
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: sandbox-policy
+  config:
+    mode: read-only
+    workspaceRoot: !!js process.cwd()
+- insert:
+    - id: relay-evidence
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: relay
+        transport: streamable-http
+        url: !!js process.env.RELAY_ENDPOINT
+        headers:
+          Authorization: !!js process.env.RELAY_GRANT
+        startupTimeoutMs: 6000
+        toolCallTimeoutMs: 4000
+        failOnStartupError: true
+        reconnect:
+          enabled: false
+- id: mcp-resources
+  disabled: true

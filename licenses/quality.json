@@ -1,0 +1,35 @@
+[
+  {
+    "declared": "Apache-2.0",
+    "licenses": {
+      "coverage-7.13.4.dist-info/licenses/LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    "name": "coverage",
+    "sha256": "2c048ea43875fbf8b45d476ad79f179809c590ec7b79e2035c662e7afa3192e3",
+    "source": "https://files.pythonhosted.org/packages/5d/a0/2ea570925524ef4e00bb6c82649f5682a77fac5ab910a65c9284de422600/coverage-7.13.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+    "spdx": "Apache-2.0",
+    "version": "7.13.4"
+  },
+  {
+    "declared": "MPL-2.0",
+    "licenses": {
+      "hypothesis-6.151.9.dist-info/licenses/LICENSE.txt": "ac89037bac63550644dce8cf32c6765e5fab9dc1a1ce94b89f8a805f341a6750"
+    },
+    "name": "hypothesis",
+    "sha256": "7b7220585c67759b1b1ef839b1e6e9e3d82ed468cfc1ece43c67184848d7edd9",
+    "source": "https://files.pythonhosted.org/packages/c4/f7/5cc291d701094754a1d327b44d80a44971e13962881d9a400235726171da/hypothesis-6.151.9-py3-none-any.whl",
+    "spdx": "MPL-2.0",
+    "version": "6.151.9"
+  },
+  {
+    "declared": "Apache 2.0",
+    "licenses": {
+      "sortedcontainers-2.4.0.dist-info/LICENSE": "1db7cae7fce6452e2e608e401a0f953e0133e4c2d75db69fb8ae851d2086f5b6"
+    },
+    "name": "sortedcontainers",
+    "sha256": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0",
+    "source": "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+    "spdx": "Apache-2.0",
+    "version": "2.4.0"
+  }
+]

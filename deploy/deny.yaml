@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Only for the isolated, empty validation namespace. The workspace chart must add
+# the necessary supervisor connections. A CNI and independent admission controls are required.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: relay-default-deny
+  namespace: relay-probe-atlas
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress: []

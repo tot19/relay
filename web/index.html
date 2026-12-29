@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#142c2d" />
+    <title>Relay · Ops Lab</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" id="brand" href="#"
+          ><img src="/mark.svg" width="31" height="31" alt="" />Relay <span>OPS LAB</span></a
+        >
+        <nav aria-label="Main" id="nav"></nav>
+        <div class="spacer"></div>
+        <span class="synthetic"><i></i>Synthetic</span>
+        <div id="identity"></div>
+      </div>
+    </header>
+    <main class="wrap" id="main"><p class="muted">Loading the local workspace…</p></main>
+    <footer class="wrap" id="footer"></footer>
+    <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>Enable JavaScript to run the dashboard or use the terminal client.</noscript>
+  </body>
+</html>

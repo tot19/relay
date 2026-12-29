@@ -1,0 +1,66 @@
+# Offline recovery and queue rollout
+
+This is a small, fail-closed recovery drill for synthetic work. It assumes a trusted operator, dedicated application and receipt databases, an exclusive Temporal namespace and a surviving authoritative source for membership, commands and receipts. The two PostgreSQL databases have separate commits and independent logical backups. They share a cluster, failure domain and login. No hot storage swap, production backup system, split-brain protection, cross-region failover or zero-loss guarantee is supplied.
+
+## Reproduce in one command
+
+On the [shared trial host](ADOPTION.md) with Python 3.12, the core lock, PG_BIN including pg_dump and pg_restore, and TEMPORAL_BIN set, run the command from the project root with assertions enabled.
+
+```sh
+python tests/restore.py
+```
+
+The test supplies its own credentials, directories and loopback ports. It starts a private PostgreSQL 16 cluster and a real Temporal development server. It never accepts a target DSN. Two points A and B include two pg_dump custom archives and a cold copy made by SQLite's backup API after stopping the CLI server. Every database replacement renames the previous fixture database, creates an empty one and calls pg_restore with exit-on-error and a single transaction. Only the disposable cluster is removed at exit. No dump, raw history or identity document belongs in distributed evidence. The final JSON lists digests, restore combinations, refusals, replay sizes and local timing.
+
+1. Load the pinned 0.6 schema and verify transaction rollback on a nonempty database. Upgrade an empty one, reject a legacy writer and a mismatched build. Commit an Atlas note. Create independent Harbor work with the same event. Pause running services, verify refusal and save A.
+2. Reopen A. Keep an old queue poller running. Issue an approval and interrupt the new worker after the target transaction commits, before the application mirror. Save B, including the pending update and an unrevoked, unexecuted diagnostic grant.
+3. Reopen the original B without workers. Revoke the lead, accept one more Harbor command and stop intake. Obtain current, independent operator evidence from this fenced original before replacing the databases. Show that an unproved pending intent blocks sealing.
+4. Independently vary databases, history, site authority and receipt content. Test a stale backup-time witness and an unacknowledged loss. Reopen only the verified B set with the latest authoritative revocation and exact loss decision. Check authorized reads, cross-team denial, invalidation of old probe grants, unchanged target rows and recovery by retry. Finally start with an empty Temporal store. Both service entry points must refuse the missing deployment marker.
+
+The recovery interval starts **after** choosing the correct set and approving loss. It includes local database and history replacement, service restart, replay verification and successful readiness. A second interval ends at the repaired application outcome. Neither includes discovery, transfer, human delay, infrastructure reconstruction or reconciliation with a real target. The checkpoint-to-witness interval measures exposure through the simulated failure. The fixture also records one acknowledged request absent after restore. Actual RPO depends on when a consistent cut and current inventory are available. Never infer zero loss from an empty table.
+
+## Operator contract
+
+For disposable drills use the command above. For a separately managed evaluation follow these steps under change control. Archive, restore and retention of the real Temporal service require the adopter's tested persistence procedure. The CLI SQLite example is valid only for this cold development fixture. Never copy a running database file. Protect dumps and private manifests as secrets. No recovery endpoint is exposed through REST or MCP.
+
+1. Block writes at every ingress. Stop diagnostic jobs and independently establish cleanup. Let accepted work finish while API reconcilers and workers are still running. Verify both team backlogs using a trusted operator. Keep ordinary uncommitted approvals, unobserved events and unknown outcomes out of a planned cut. A pending approval with an exact authoritative receipt is the only supported exception. Close external identity enrollment and changes under the same maintenance window.
+2. Run `python multi.py pause`. The app closes under an exclusive row lock after scoped transactions finish. Target closure follows. Check for 503 from both readiness endpoints on the running API. Stop **all** API, worker and probe processes. Block automated restarts and direct database or Temporal writes. If a partial operator command fails, inspect both control rows and repeat pause as needed. Never update the flags by hand.
+3. Run `python multi.py seal --out "$SAFE/cut.json"` on the original site. It verifies exact target bindings, hashes each team's application rows, replays exported histories for projected investigations with the SDK, and rotates a checkpoint marker in the namespace and both databases. Keep the reported SHA-256 independently in the change record. It is a comparison pin, without any signing or authentication service. Lock out untrusted modifications. Only after sealing take all three cold backups. Example PostgreSQL commands assume a separately authorized backup role and protected connection settings including a private password file.
+
+```sh
+umask 077
+pg_dump --format=custom --file="$SAFE/app.dump" --dbname=relay
+pg_dump --format=custom --file="$SAFE/target.dump" --dbname=relay_target
+sha256sum "$SAFE/app.dump" "$SAFE/target.dump" "$SAFE/cut.json"
+```
+
+4. Record and separately verify the native history backup, database roles, ownership, versions, timestamps and all archive digests. On the original paused primary run `python multi.py witness --out "$SAFE/current.json"` and independently record its digest. Open that unchanged original using the resume command below. The generation advances. This first witness **cannot authorize a later logical restore**. Keep the original current identity, command inventory and target authority recoverable independently of the restored copies.
+5. At a disaster, fence all old writers and networks first. Obtain a **fresh** witness using the same command on the paused, surviving original or an independently validated authority with equivalent records. Confirm all actor bindings, current disabled accounts, every receipt and every command with owners. The lab only implements the surviving-original exporter. It cannot recover authority from a destroyed primary. If authority is lost, time is untrusted, grants might be live elsewhere or a recent witness cannot be certified as current, stay closed and escalate. Never use a second digest computed from the backup as independent authority.
+6. Verify the approved cold set and restore into isolated, newly created, empty databases with original ownership. Use the same pinned server versions. Do not point applications at the restore until verification finishes. Restore the matching Temporal snapshot in isolation and start the engine with no workers. Skip init on restored databases.
+
+```sh
+pg_restore --exit-on-error --single-transaction --dbname=relay "$SAFE/app.dump"
+pg_restore --exit-on-error --single-transaction --dbname=relay_target "$SAFE/target.dump"
+python multi.py resume --seal "$SAFE/cut.json" --seal-sha256 "$CUT_PIN" \
+  --witness "$SAFE/current.json" --witness-sha256 "$CURRENT_PIN"
+```
+
+7. A restored database must use a later generation witness, at most 900 seconds old, with identical actor, subject or token bindings, team and role. Fresh deactivations apply before opening. Reactivation, missing identity, changed role, unpaired databases, missing history, altered projection or any difference in target receipts blocks recovery. The guard uses PostgreSQL database OIDs to catch a logical replacement on the lab cluster. OIDs can repeat across clusters. Treat physical restores and OID collisions as unsupported and require independent fencing. Site and epoch tags, replay digests and operator evidence are additional checks.
+8. Any absent admission requires an explicit decision. The command reports the count and digest of the sorted missing command digests. Inspect the source inventory and resolve each one. Only after the accountable owner accepts that exact loss, repeat the command with `--ack-lost "$APPROVED_LOSS_DIGEST"`. Preserve the decision and both pins outside both databases. No event is fabricated or resubmitted. The surviving witness must also match the complete skill catalog, including tombstones. No loss acknowledgment overrides a catalog mismatch. Compare evaluation data separately. Recheck guide visibility against current memberships before admitting clients. If a non-matching receipt exists, the loss option cannot enable recovery.
+9. Start the matching worker then API. Require full `/ready` as well as `/admission-ready`. Read back investigation state and account denials with separate principals. Check target count and exact receipts, revoked probe records and the delivered request list. Reopen ingress only after operator sign-off. The target commits first, so a power loss can leave the app closed. Inspect and re-fence both sides. No distributed transaction or automatic repair of a torn control update is assumed.
+
+A normal network outage permits bounded intake against a serving PostgreSQL site. The deployment marker is checked on cold start, full readiness and recovery. This is **not** continuous detection of a live engine or database swap behind a connected client. Only coordinated, cold recovery is supported. Retain histories for the whole restore horizon. A purged history, missing true receipt, unknown current identity or unresolved ordinary pending command requires human investigation. The verifier enumerates projected investigations in a dedicated namespace, not unrelated or invisible work. Diagnostic effects must remain disabled throughout.
+
+## Migration, rollback and mixed queues
+
+Use a fresh pair of databases and namespace. There is no migration from 0.7, 0.8, 0.9, 1.0 or 1.1. `python multi.py init` provisions a fresh site or validates an initialized one. For an owner-verified empty 0.6 schema only, provision an empty relay_target and fresh namespace, stop old processes and run `python multi.py upgrade-empty`. It locks and checks the ten tables inside a transaction without relaxing RLS. Any row aborts the migration. Bootstrap spans three systems. A mid-bootstrap failure requires inspection and a new isolated site. Keep the old site intact.
+
+The application pins protocol 12, worker build relay-1.2.0-eval and queue relay-12-eval. The queue separates work. SDK build metadata alone does not enforce server-side deployment routing. No dynamic Temporal Worker Deployment routing is configured. Server ACLs must prevent unapproved binaries polling the new queue. A trigger rejects old service writes, while a database owner could change it. Isolate and rotate old credentials. Do not launch an old initializer, adopt old work or down-migrate a populated site. Before any new write, rollback can return traffic to the untouched original. After new admissions, pause and reconcile under change control. Keep each cohort draining on its compatible version.
+
+If the immutable 1.1, 1.0, 0.9, 0.8, 0.7 or 0.6 source ZIP is available run `python tests/previous.py /private/path/to/previous.zip`. The test checks the embedded ZIP digest, starts actual old and new workers, checks both pollers and exercises an in-flight request. With 0.7, 0.8, 0.9 or 1.0 it also requires refusal of the new database before queue polling and verifies both pollers on their separate sites. The 0.6 worker has no protocol check and is tested on a separate queue at the same disposable site. It exports and replays old pending-approval and closed histories, while the operator still rejects importing their queue. For the historical failures add just tests/cold.py and tests/before_restore.py to a separate verified 0.6 extraction and run `python tests/before_restore.py` there. Never run either check on an existing site.
+
+The poller used by the native drill loads only the legacy workflow and value types from tests/frozen06, copied byte for byte from the 1.0 release. It keeps the historical workflow digest and validates the import paths. It does not install the old SDK or expose activities. The independent previous-release test above remains the check for actual coexisting versions.
+
+## Watch consent during a cut
+
+The witness includes all watch rows. A catalog mismatch fences admission. Every release freezes active or paused watches and clears pending claims. This also applies to resuming a sealed original. Watches cannot be resumed or steered after this fence. A lead can cancel. Use fresh opt-in on a new signal. The cold verifier replays investigation histories. Watch history replay is a separate release test and does not authorize continued execution after restoration. Run `python tests/goals_faults.py` in the verification environment to reproduce refusal of a lost cancellation and recovery of the matching cut.

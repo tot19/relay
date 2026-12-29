@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: relay
+description: Private synthetic investigation API and Temporal workers
+type: application
+version: 1.2.0-eval
+appVersion: "1.2.0-eval"
+kubeVersion: ">=1.30.0-0"
