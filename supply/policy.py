@@ -2,13 +2,14 @@
 """Closed CI schema. JSON is a YAML subset. Reject ambiguous YAML syntax and unknown steps."""
 
 import json, re, hashlib
+from preflight import verify, normalized
 from materials import HERE, ROOT, checkfile, require, load, lock, HEX
 
 FLOWS = {
-    "trusted": "c73c70a4c643267066d45d6f1c58f8b9dbc2400ac3b9e77cbe49931ce1f774b9",
-    "verify": "c5a3d2dda7dd2bd5023701e3c412cf04c2468854eefbc98e449d2847926ef706",
+    "trusted": "0c7ab71da5b6b9dc3f1ece472cd0b0f4785f8fe0b1bb3180e6c3b580e2d69ddf",
+    "verify": "6af82884da620bffd9021a20b23ab66e845c40ad2659370dc85b3d343a15eac3",
 }
-HOST = "0c5ca175f031187bf121cf3cde7cc06a6685a32009a68588e2a3c8aff4f73d42"
+HOST = "cc8d39109e1384d73243f9b650fa495a87d55bffdbd62ccc2aff8f6714fa7fde"
 WF = ROOT / ".github/workflows"
 
 
@@ -86,6 +87,14 @@ def declarations(doc, kind, m):
             "secret reference",
         )
         for s in job["steps"]:
+            if s.get("id") == "preflight":
+                require(
+                    "$" + "{{" not in s["run"]
+                    and "--network none" in s["run"]
+                    and "sha256sum -c -" in s["run"],
+                    "preflight",
+                )
+                continue
             if "uses" in s:
                 repo, _, rev = s["uses"].partition("@")
                 require(
@@ -121,9 +130,11 @@ def declarations(doc, kind, m):
                     )
             else:
                 raise ValueError("unknown step")
+    encoded = (json.dumps(doc, indent=2) + "\n").encode()
+    if kind == "verify":
+        encoded = normalized(encoded)[0]
     require(
-        hashlib.sha256((json.dumps(doc, indent=2) + "\n").encode()).hexdigest()
-        == FLOWS[kind],
+        hashlib.sha256(encoded).hexdigest() == FLOWS[kind],
         "unreviewed configuration",
     )
 
@@ -211,7 +222,12 @@ def check(folder):
     for name, h in FLOWS.items():
         path = WF / (name + ".yml")
         declarations(load(path), name, m)
-        checkfile(path, h)
+        if name == "verify":
+            raw, declared = normalized(path.read_bytes())
+            require(hashlib.sha256(raw).hexdigest() == h, "workflow bytes")
+            verify(ROOT, declared)
+        else:
+            checkfile(path, h)
     require(
         (ROOT / ".github/CODEOWNERS").read_text().splitlines()[-1] == "* @tot19",
         "owner gate",

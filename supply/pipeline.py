@@ -5,7 +5,18 @@ import argparse, errno, os, sys, socket, shutil, subprocess as sp
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from materials import ROOT, HERE, checkfile, load, lock, inputs, sha, require
+from materials import (
+    fresh,
+    vintage,
+    ROOT,
+    HERE,
+    checkfile,
+    load,
+    lock,
+    inputs,
+    sha,
+    require,
+)
 from policy import check, canonical, WF
 from sbom import generate, findings, verdict, IMAGE
 
@@ -127,12 +138,62 @@ def build(d, i, m):
     }
 
 
-def audit(o, i, env, m):
+def disposition(mode, db, verdict_row, now=None):
+    require(mode in {"check", "replay", "trusted"}, "unknown build profile")
+    age = vintage(db, now)
+    result = {**verdict_row, "mode": mode, "database_age": age}
+    if mode == "replay":
+        result.update(release="historical-only", approval=False)
+    else:
+        fresh(db, now)
+        result["approval"] = (
+            mode == "trusted"
+            and result["release"] == "eligible"
+            and not result["new_high_or_critical"]
+        )
+    return result
+
+
+def record(o, mode, m, verdict_row, now=None):
+    outcome = disposition(mode, m["database"], verdict_row, now)
+    write(o / "decision.json", outcome)
+    if outcome["approval"]:
+        with (o / "publishability").open("x") as f:
+            f.write("eligible\n")
+    return outcome
+
+
+def scan_subject(report, manifest, mode):
+    require(
+        report["source"]["type"] == "image"
+        and report["source"]["target"]["manifestDigest"] == "sha256:" + manifest,
+        "Grype subject mismatch",
+    )
+    d = report["descriptor"]
+    cfg = d["configuration"]["db"]
+    require(
+        d["name"] == "grype"
+        and d["version"] == "0.124.0"
+        and cfg["auto-update"] is False
+        and cfg["validate-age"] is (mode != "replay"),
+        "scanner configuration drift",
+    )
+    require(not report.get("ignoredMatches"), "unreviewed suppression")
+
+
+def audit(o, i, env, m, mode, manifest):
+    if mode == "replay":
+        # Permit an old offline DB solely for a permanently ineligible report.
+        env = dict(env, GRYPE_DB_VALIDATE_AGE="false")
+    else:
+        fresh(m["database"])
     run(env, o, "grype", "db", "import", i / "archives/db.tar.zst")
     run(env, o, "grype", "sbom:first/raw.json", "-o", "json", "--file", "scan.json")
     known = HERE / "known-base.json"
     checkfile(known, "234dbe2fca77db9e252d141eaad05352482bfffc9fcf3fc85ce8ef02f19cc606")
-    rows = findings(load(o / "scan.json"), m)
+    report = load(o / "scan.json")
+    scan_subject(report, manifest, mode)
+    rows = findings(report, m)
     write(o / "vulnerabilities.json", rows)
     return verdict(rows, load(known))
 
@@ -191,7 +252,11 @@ def main():
     p.add_argument("inputs", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--container", action="store_true")
+    p.add_argument("--mode", choices=("check", "trusted", "replay"), default="check")
     a = p.parse_args()
+    require(
+        a.mode != "trusted" or a.container, "trusted profile needs the isolated builder"
+    )
     require(
         sys.flags.isolated
         and __debug__
@@ -206,6 +271,8 @@ def main():
         "dirty output",
     )
     m = lock()
+    if a.mode != "replay":
+        fresh(m["database"])
     inventory = inputs(i, m)
     check(i)
     env = environment(o, i, m)
@@ -256,7 +323,7 @@ def main():
     for name in (IMAGE, "core.spdx.json", "licenses.json"):
         shutil.copyfile(o / "first" / name, o / name)
     challenge(o, first[IMAGE])
-    outcome = audit(o, i, env, m)
+    outcome = audit(o, i, env, m, a.mode, first[IMAGE])
     outcome.update(
         source=first["source.zip"],
         manifest=first[IMAGE],
@@ -267,7 +334,7 @@ def main():
         container=a.container,
         security_scope="No attribution of product safety, signer or SLSA level",
     )
-    write(o / "decision.json", outcome)
+    outcome = record(o, a.mode, m, outcome)
     print("Report", canonical(outcome), flush=True)
     require(
         not outcome["new_high_or_critical"],
@@ -277,7 +344,8 @@ def main():
         print(
             "::warning::Release held for High or Critical matches. No signing permitted."
         )
-    (o / "publishability").write_text(outcome["release"] + "\n")
+    if a.mode == "replay":
+        print("Historical evidence only. No release or signing output.")
 
 
 if __name__ == "__main__":

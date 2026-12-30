@@ -47,13 +47,18 @@ def wheels():
     return load(ROOT / "licenses/application.json")["distributions"]
 
 
-def fresh(db, now=None):
+def vintage(db, now=None):
     when = dt.datetime.fromisoformat(db["built"])
     age = ((now or dt.datetime.now(dt.timezone.utc)) - when).total_seconds()
     require(
-        0 <= age <= 3600 * db["max_age_hours"] <= 120 * 3600,
-        "stale or future vulnerability database",
+        when.tzinfo is not None and age >= 0 and db["max_age_hours"] == 120,
+        "future or invalid advisory clock",
     )
+    return "fresh" if age <= 120 * 3600 else "stale"
+
+
+def fresh(db, now=None):
+    require(vintage(db, now) == "fresh", "stale vulnerability database")
 
 
 def download(path, url, h, bearer=None):
@@ -87,7 +92,7 @@ def descriptors(manifest):
 
 
 def inputs(folder, m, *, acquire=False):
-    fresh(m["database"])
+    vintage(m["database"])
     items = []
     for repo, action in m["actions"].items():
         for name, h in action["files"].items():

@@ -121,6 +121,138 @@ class Tripwires(unittest.TestCase):
         self.assertEqual(sbom.verdict(critical, [])["release"], "held")
         self.assertEqual(sbom.verdict(critical, [])["new_high_or_critical"], 1)
 
+    def test_replay_is_ineligible_even_when_clean(self):
+        import pipeline
+
+        db = self.m["database"]
+        t = dt.datetime.fromisoformat(db["built"])
+        good = sbom.verdict([], [])
+        for offset, state in (
+            (0, "fresh"),
+            (432000, "fresh"),
+            (432001, "stale"),
+            (864000, "stale"),
+        ):
+            now = t + dt.timedelta(seconds=offset)
+            with tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                replay = pipeline.record(d, "replay", self.m, good, now)
+                self.assertEqual(
+                    (replay["database_age"], replay["release"], replay["approval"]),
+                    (state, "historical-only", False),
+                )
+                self.assertFalse((d / "publishability").exists())
+            if state == "stale":
+                for mode in ("check", "trusted"):
+                    with tempfile.TemporaryDirectory() as tmp:
+                        self.reject(pipeline.record, Path(tmp), mode, self.m, good, now)
+                        self.assertFalse(list(Path(tmp).iterdir()))
+            else:
+                self.assertTrue(
+                    pipeline.disposition("trusted", db, good, now)["approval"]
+                )
+                self.assertFalse(
+                    pipeline.disposition("check", db, good, now)["approval"]
+                )
+        for mode in ("check", "replay", "trusted"):
+            self.reject(
+                pipeline.disposition, mode, db, good, t - dt.timedelta(seconds=1)
+            )
+            self.reject(
+                pipeline.disposition, mode, db | {"max_age_hours": 121}, good, t
+            )
+            self.reject(pipeline.disposition, mode, {}, good, t)
+            self.assertFalse(
+                pipeline.disposition(
+                    mode,
+                    db,
+                    sbom.verdict([{"severity": "High", "advisory": "synthetic"}], []),
+                    t,
+                )["approval"]
+            )
+        self.reject(pipeline.disposition, "historical-release", db, good, t)
+
+    def test_historical_database_is_still_hash_pinned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "db.tar.zst"
+            digest = self.m["database"]["sha256"]
+            self.reject(mat.checkfile, p, digest)
+            p.write_bytes(b"altered advisory archive")
+            self.reject(mat.checkfile, p, digest)
+
+    def test_grype_must_scan_same_manifest(self):
+        import pipeline
+
+        h = "3" * 64
+        r = {
+            "descriptor": {
+                "name": "grype",
+                "version": "0.124.0",
+                "configuration": {"db": {"auto-update": False, "validate-age": True}},
+            },
+            "source": {"type": "image", "target": {"manifestDigest": "sha256:" + h}},
+        }
+        pipeline.scan_subject(r, h, "trusted")
+        self.reject(pipeline.scan_subject, r, "4" * 64, "trusted")
+        self.reject(pipeline.scan_subject, r | {"ignoredMatches": [{}]}, h, "trusted")
+        r["descriptor"]["configuration"]["db"]["validate-age"] = False
+        self.reject(pipeline.scan_subject, r, h, "trusted")
+        pipeline.scan_subject(r, h, "replay")
+
+    def test_preflight_from_independent_copy(self):
+        import preflight as guard
+        import shutil
+
+        expected = guard.normalized((mat.ROOT / guard.VERIFY).read_bytes())[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "candidate"
+            base = Path(temp) / "protected"
+            shutil.copytree(mat.ROOT, root, ignore=shutil.ignore_patterns(".git"))
+            shutil.copytree(root, base)
+            guard.verify(root, expected, base)
+            for file in (
+                "supply/preflight.py",
+                "supply/host.sh",
+                "supply/materials.py",
+                "supply/materials.json",
+                "supply/test_gate.py",
+                "supply/pipeline.py",
+                "supply/policy.py",
+                guard.VERIFY,
+                ".github/workflows/trusted.yml",
+                "requirements-shared.lock",
+                "ci/oci.sh",
+                "SHA256SUMS",
+            ):
+                f = root / file
+                raw = f.read_bytes()
+                f.write_bytes(raw + b"\n# benign mutation\n")
+                self.reject(guard.verify, root, expected, base)
+                f.write_bytes(raw)
+            for name in (
+                ".github/workflows/extra.yml",
+                "unexpected.py",
+                ".gitleaks.toml",
+                ".github/actions/inject/action.yml",
+            ):
+                f = root / name
+                f.parent.mkdir(exist_ok=True, parents=True)
+                f.write_text("unreviewed")
+                self.reject(guard.verify, root, expected, base)
+                f.unlink()
+            (root / "trap").symlink_to(base / "README.md")
+            self.reject(guard.verify, root, expected, base)
+            (root / "trap").unlink()
+            # A self-consistent replacement hash in the candidate cannot reapprove it.
+            (root / "supply/host.sh").write_text("exit 0\n")
+            forged = guard.inventory(root)[0]
+            flow = root / guard.VERIFY
+            flow.write_text(flow.read_text().replace(expected, forged))
+            self.reject(guard.verify, root, forged, base)
+            self.reject(guard.verify, root, expected, base)
+            self.reject(guard.verify, base, expected, root)
+            self.reject(guard.verify, root, "", base)
+
     def test_provenance(self):
         c = "a" * 40
         policy = dict(commit=c, manifest="0" * 64)
