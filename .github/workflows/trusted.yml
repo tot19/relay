@@ -1,0 +1,97 @@
+{
+  "name": "Relay approved provenance",
+  "on": {
+    "workflow_dispatch": {}
+  },
+  "permissions": {},
+  "concurrency": {
+    "group": "relay-approved",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "rebuild": {
+      "name": "Clean protected rebuild",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 30,
+      "permissions": {
+        "contents": "read"
+      },
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false,
+            "show-progress": false,
+            "set-safe-directory": false,
+            "allow-unsafe-pr-checkout": false
+          }
+        },
+        {
+          "name": "Verify materials, rebuild twice and scan offline",
+          "id": "build",
+          "run": "bash supply/host.sh trusted"
+        }
+      ],
+      "if": "github.repository == 'tot19/relay' && github.repository_id == '1517331327' && github.repository_owner_id == '31141271' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected && github.sha == vars.RELAY_APPROVED_COMMIT",
+      "outputs": {
+        "digest": "${{ steps.build.outputs.digest }}",
+        "sbom": "${{ steps.build.outputs.sbom }}",
+        "part0": "${{ steps.build.outputs.part0 }}",
+        "part1": "${{ steps.build.outputs.part1 }}",
+        "part2": "${{ steps.build.outputs.part2 }}"
+      }
+    },
+    "sign": {
+      "name": "Bind approved OCI manifest and SPDX",
+      "if": "github.repository == 'tot19/relay' && github.repository_id == '1517331327' && github.repository_owner_id == '31141271' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected && github.sha == vars.RELAY_APPROVED_COMMIT && needs.rebuild.result == 'success' && needs.rebuild.outputs.digest == vars.RELAY_APPROVED_OCI && needs.rebuild.outputs.sbom == vars.RELAY_APPROVED_SBOM",
+      "needs": "rebuild",
+      "environment": "relay-attestation",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 5,
+      "permissions": {
+        "id-token": "write",
+        "attestations": "write"
+      },
+      "steps": [
+        {
+          "name": "Validate approved bytes without a checkout",
+          "shell": "bash",
+          "env": {
+            "DIGEST": "${{ needs.rebuild.outputs.digest }}",
+            "SBOM": "${{ needs.rebuild.outputs.sbom }}",
+            "PART0": "${{ needs.rebuild.outputs.part0 }}",
+            "PART1": "${{ needs.rebuild.outputs.part1 }}",
+            "PART2": "${{ needs.rebuild.outputs.part2 }}",
+            "EXPECTED": "${{ vars.RELAY_APPROVED_OCI }}",
+            "EXPECTED_SBOM": "${{ vars.RELAY_APPROVED_SBOM }}"
+          },
+          "run": "set -euo pipefail\numask 077\n[[ \"$DIGEST\" =~ ^[a-f0-9]{64}$ && \"$SBOM\" =~ ^[a-f0-9]{64}$ ]]\n[[ \"$DIGEST\" == \"$EXPECTED\" && \"$SBOM\" == \"$EXPECTED_SBOM\" ]]\nprintf '%s' \"$PART0$PART1$PART2\" | base64 -d > core.spdx.json\ntest \"$(sha256sum core.spdx.json | cut -c1-64)\" = \"$SBOM\""
+        },
+        {
+          "name": "Attest provenance",
+          "uses": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+          "with": {
+            "subject-name": "relay-core.manifest.json",
+            "subject-digest": "sha256:${{ needs.rebuild.outputs.digest }}",
+            "push-to-registry": false,
+            "create-storage-record": false
+          }
+        },
+        {
+          "name": "Attest SBOM",
+          "uses": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+          "with": {
+            "subject-name": "relay-core.manifest.json",
+            "subject-digest": "sha256:${{ needs.rebuild.outputs.digest }}",
+            "push-to-registry": false,
+            "create-storage-record": false,
+            "sbom-path": "core.spdx.json"
+          }
+        }
+      ]
+    }
+  }
+}

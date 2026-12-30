@@ -1,0 +1,45 @@
+{
+  "name": "Relay CI",
+  "on": {
+    "pull_request": {},
+    "push": {
+      "branches": [
+        "main"
+      ]
+    }
+  },
+  "permissions": {},
+  "concurrency": {
+    "group": "relay-check-${{ github.event.pull_request.number || github.ref }}",
+    "cancel-in-progress": true
+  },
+  "jobs": {
+    "verify": {
+      "name": "Relay offline build",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 30,
+      "permissions": {
+        "contents": "read"
+      },
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false,
+            "show-progress": false,
+            "set-safe-directory": false,
+            "allow-unsafe-pr-checkout": false
+          }
+        },
+        {
+          "name": "Verify materials, rebuild twice and scan offline",
+          "id": "build",
+          "run": "bash supply/host.sh check"
+        }
+      ]
+    }
+  }
+}

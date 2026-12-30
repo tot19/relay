@@ -1,0 +1,102 @@
+{
+  "actions": {
+    "actions/attest": {
+      "files": {
+        "LICENSE": "32d0bae2419f014f5066af5915264c966efdb7b6e7fe8f90cf87dc75c5a8d6d0",
+        "action.yml": "9e4a1b808433f9ec87120b534e11fc35469a039bdbdc62b019441444c9ad0449",
+        "dist/index.js": "3ca89e06ffcb09ff97e9b1633575865cad0b23310ac82176d72990d7554836b5",
+        "package-lock.json": "9ce7a0d9a26390198735ee66a7d935ee7d871e1a7081e360856474d0d296fcf8"
+      },
+      "license": "MIT",
+      "nested": [],
+      "runtime": "node24",
+      "runtime_lock_entries": 148,
+      "sha": "1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "version": "v4.2.2"
+    },
+    "actions/checkout": {
+      "files": {
+        "LICENSE": "3e855ffa704114a51628ef8f0bf3aeb41728adf9d9070e263bf58aa5640b0eb5",
+        "action.yml": "d59219cb79590abdb877deaa14e3b65a00c05318bf5a6f3b989b9162b5d08c35",
+        "dist/index.js": "b604bf1c08a471aedf51ddddbd3e8d03041683db270692d66cd1b4b097457818",
+        "package-lock.json": "4f8c64aa3807a20365c0b9c1ef4c4639549146a1ebd9ebe379e8fde1dff7938e"
+      },
+      "license": "MIT",
+      "nested": [],
+      "runtime": "node24",
+      "runtime_lock_entries": 24,
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "version": "v7.0.1"
+    }
+  },
+  "base": "docker.io/library/python:3.12.16-slim-bookworm@sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7",
+  "bootstrap": "Python 3.12.16, GNU tar, sh and pip from the base digest",
+  "database": {
+    "built": "2026-12-29T06:20:37Z",
+    "max_age_hours": 120,
+    "schema": "v6.1.11",
+    "sha256": "ab287060df5d45197f89515cb75092c05256f9047c0b4750d214cdfe3965a815",
+    "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-23T00:18:54Z_1798525237.tar.zst"
+  },
+  "golden": "e1e6c1b345528ea749b9e09e5be2b6cd97e1d1cd9306f273355fe679d1104d71",
+  "manifest_sha256": "29feca1d724b55fa58e3a0bfd985719ea4d46b92556a8fec69704368e3367c1d",
+  "schema": 1,
+  "source_date_epoch": 1767225600,
+  "source_sha256": "4258adf9c03a854daf1d1e1023c1e2f2b07c97263af744cdfcd2d50953522749",
+  "tools": {
+    "actionlint": {
+      "archive": "actionlint_1.7.12_linux_amd64.tar.gz",
+      "binary_sha256": "c872d6db8c6bf83a8eaa704fc93999f027d55dffbc63b8a6abdccb47df5f4cd4",
+      "license": "MIT",
+      "member": "actionlint",
+      "sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+      "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+      "version": "v1.7.12"
+    },
+    "gh": {
+      "archive": "gh_2.108.0_linux_amd64.tar.gz",
+      "binary_sha256": "2b97bfda7384af0f6015b4dbe90e5179e85d875e0f074d83b29a38c62ac11bba",
+      "license": "MIT",
+      "member": "gh_2.108.0_linux_amd64/bin/gh",
+      "sha256": "09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e",
+      "url": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz",
+      "version": "v2.108.0"
+    },
+    "gitleaks": {
+      "archive": "gitleaks_8.24.3_linux_x64.tar.gz",
+      "binary_sha256": "e18325d568268b6efb6cd0cc721f8bea5667f4cd1c8d03618ab61987f41269ad",
+      "license": "MIT",
+      "member": "gitleaks",
+      "sha256": "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c",
+      "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz",
+      "version": "v8.24.3"
+    },
+    "grype": {
+      "archive": "grype_0.124.0_linux_amd64.tar.gz",
+      "binary_sha256": "57c793f2f08a564bee4d7f89744a799e94018e66eb1d9c4d140b39419ddddcc0",
+      "license": "Apache-2.0",
+      "member": "grype",
+      "sha256": "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe",
+      "url": "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz",
+      "version": "v0.124.0"
+    },
+    "syft": {
+      "archive": "syft_1.38.0_linux_amd64.tar.gz",
+      "binary_sha256": "6d380157a79f5e9114c98df5a2ea22cb06e04d8b37343a6f638f12f4775ac180",
+      "license": "Apache-2.0",
+      "member": "syft",
+      "sha256": "bc664debb00db1b9b4b9dae4ba1a29d99621e33b641b94b78b9048374b812a3d",
+      "url": "https://github.com/anchore/syft/releases/download/v1.38.0/syft_1.38.0_linux_amd64.tar.gz",
+      "version": "v1.38.0"
+    },
+    "umoci": {
+      "archive": "umoci.linux.amd64",
+      "binary_sha256": "b51c267ec394499e42c6fde47f240b7b7dba57ea49df0b5acd304378b82a3b71",
+      "license": "Apache-2.0",
+      "member": null,
+      "sha256": "b51c267ec394499e42c6fde47f240b7b7dba57ea49df0b5acd304378b82a3b71",
+      "url": "https://github.com/opencontainers/umoci/releases/download/v0.6.0/umoci.linux.amd64",
+      "version": "v0.6.0"
+    }
+  }
+}
