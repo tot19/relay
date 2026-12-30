@@ -1,0 +1,73 @@
+{
+  "name": "Relay CI",
+  "on": {
+    "pull_request": {},
+    "push": {
+      "branches": [
+        "main"
+      ]
+    }
+  },
+  "permissions": {},
+  "concurrency": {
+    "group": "relay-check-${{ github.event.pull_request.number || github.ref }}",
+    "cancel-in-progress": true
+  },
+  "jobs": {
+    "verify": {
+      "name": "Relay offline build",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 30,
+      "permissions": {
+        "contents": "read"
+      },
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false,
+            "show-progress": false,
+            "set-safe-directory": false,
+            "allow-unsafe-pr-checkout": false,
+            "path": "candidate"
+          }
+        },
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false,
+            "show-progress": false,
+            "set-safe-directory": false,
+            "allow-unsafe-pr-checkout": false,
+            "path": "protected",
+            "ref": "${{ github.event.pull_request.base.sha }}"
+          },
+          "name": "Read the protected base as data",
+          "if": "github.event_name == 'pull_request'"
+        },
+        {
+          "name": "Check reviewed tree before running candidate commands",
+          "id": "preflight",
+          "shell": "bash",
+          "env": {
+            "TREE_SHA256": "1f62a92fd94f144fc6638b6b3d37ef5f304fe3d54d5123991b97c3b9c63f8362",
+            "EVENT": "${{ github.event_name }}"
+          },
+          "run": "set -euo pipefail\nimage='docker.io/library/python:3.12.16-slim-bookworm@sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7'\ndocker pull --platform linux/amd64 \"$image\"\ndocker run --rm --pull=never --platform linux/amd64 --network none --read-only \\\n  --user \"$(id -u):$(id -g)\" --cap-drop=ALL --security-opt=no-new-privileges \\\n  --pids-limit=32 --memory=256m --workdir /review --env TREE_SHA256 --env EVENT \\\n  --mount \"type=bind,src=$GITHUB_WORKSPACE,dst=/review,readonly\" \\\n  \"$image\" sh -ec '\n    test ! -L candidate && test ! -L candidate/supply\n    file=candidate/supply/preflight.py\n    test -f \"$file\" && test ! -L \"$file\"\n    echo \"f299f6af638bc34d4bea2d25f67c5678a7ead37666257d77bae43670bae54ebe  $file\" | sha256sum -c -\n    set -- candidate \"$TREE_SHA256\"\n    case \"$EVENT\" in\n      pull_request) set -- \"$@\" protected ;;\n      push|workflow_dispatch) ;;\n      *) exit 64 ;;\n    esac\n    python3 -IBS \"$file\" \"$@\"\n  '"
+        },
+        {
+          "name": "Verify materials, rebuild twice and scan offline",
+          "id": "build",
+          "run": "bash supply/host.sh check",
+          "working-directory": "candidate"
+        }
+      ]
+    }
+  }
+}
